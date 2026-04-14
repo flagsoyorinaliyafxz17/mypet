@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>毛孩子的专属守护空间 - 极速动态版</title>
+    <style>
+        /* ================= 治愈系色彩与光影系统 ================= */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            --card-glass: rgba(255, 255, 255, 0.88);
+            --text-main: #334155;
+            --text-sub: #64748b;
+            --warm-orange: #f97316;
+            --soft-red: #ef4444;
+            --safe-green: #10b981;
+            --blue-accent: #0ea5e9;
+            --accent-gold: #eab308;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            overflow-x: hidden;
+            padding-bottom: 230px; 
+            position: relative;
+        }
+
+        /* ================= ✨ 动态背景环境（彻底修复冻结Bug） ================= */
+        
+        /* 呼吸光斑 */
+        .ambient-light { 
+            position: fixed; border-radius: 50%; filter: blur(70px); z-index: 1; opacity: 0.85; 
+            animation: drift 12s infinite alternate ease-in-out; pointer-events: none;
+            will-change: transform; transform: translate3d(0,0,0);
+        }
+        .light-1 { width: 350px; height: 350px; background: rgba(255, 255, 255, 0.7); top: -10%; left: -15%; }
+        .light-2 { width: 300px; height: 300px; background: rgba(251, 191, 36, 0.3); bottom: 5%; right: -10%; }
+        @keyframes drift { 0% { transform: translate3d(0,0,0) scale(1); } 100% { transform: translate3d(40px, 40px, 0) scale(1.1); } }
+
+        /* 🔴 核心修复：萤火粒子属性分离，绝不卡死 */
+        .firefly {
+            position: fixed;
+            background: #ffffff; 
+            border-radius: 50%;
+            box-shadow: 0 0 15px 6px rgba(255, 165, 0, 0.8); 
+            pointer-events: none; z-index: 1;
+        }
+
+        /* 使用负延迟(如 -7s)，打开网页时它们就已经在半空中飞舞了 */
+        .f1 { left: 10%; width: 6px; height: 6px; animation: floatUp 15s infinite linear -2s, pulseGlow 3s infinite alternate 0s; }
+        .f2 { left: 25%; width: 8px; height: 8px; animation: floatUp 18s infinite linear -7s, pulseGlow 4s infinite alternate -1s; }
+        .f3 { left: 40%; width: 5px; height: 5px; animation: floatUp 16s infinite linear -12s, pulseGlow 2s infinite alternate 0s; }
+        .f4 { left: 60%; width: 7px; height: 7px; animation: floatUp 20s infinite linear -4s, pulseGlow 3s infinite alternate -2s; }
+        .f5 { left: 75%; width: 6px; height: 6px; animation: floatUp 15s infinite linear -10s, pulseGlow 4s infinite alternate -1s; }
+        .f6 { left: 90%; width: 9px; height: 9px; animation: floatUp 19s infinite linear -1s, pulseGlow 3s infinite alternate 0s; }
+        .f7 { left: 15%; width: 5px; height: 5px; animation: floatUp 22s infinite linear -14s, pulseGlow 3.5s infinite alternate 0s; }
+        .f8 { left: 50%; width: 7px; height: 7px; animation: floatUp 17s infinite linear -6s, pulseGlow 2.5s infinite alternate 0s; }
+        .f9 { left: 80%; width: 6px; height: 6px; animation: floatUp 25s infinite linear -18s, pulseGlow 4.5s infinite alternate 0s; }
+
+        /* 纯坐标移动，不占 transform */
+        @keyframes floatUp {
+            0% { top: 110%; margin-left: 0; }
+            25% { margin-left: 20px; }
+            50% { margin-left: -20px; }
+            75% { margin-left: 20px; }
+            100% { top: -10%; margin-left: -20px; }
+        }
+        /* 纯发光缩放，不占坐标 */
+        @keyframes pulseGlow {
+            0% { opacity: 0.3; transform: scale(0.7); }
+            100% { opacity: 1; transform: scale(1.4); }
+        }
+
+        /* ================= 极速开机动画 & 医疗拦截 ================= */
+        #boot-screen, #medical-alert {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 9998; padding: 30px; text-align: center;
+        }
+        
+        #boot-screen { background: #fffdfa; transition: opacity 0.4s; }
+        .heart-loader { font-size: 65px; animation: heartbeat 1s infinite; filter: drop-shadow(0 0 25px rgba(249, 115, 22, 0.4)); }
+
+        #medical-alert { background: rgba(255,255,255,0.85); backdrop-filter: blur(15px); display: none; }
+        .alert-box { background: #fff; border-radius: 28px; padding: 35px 25px; width: 100%; max-width: 350px; box-shadow: 0 25px 60px rgba(239, 68, 68, 0.15); animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .alert-icon { font-size: 55px; margin-bottom: 10px; animation: float-icon 3s infinite ease-in-out; }
+        .alert-btn { margin-top: 25px; width: 100%; padding: 16px; background: linear-gradient(135deg, var(--soft-red), #ff7675); color: white; border: none; border-radius: 18px; font-weight: bold; font-size: 18px; cursor: pointer; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3); transition: transform 0.2s; }
+        .alert-btn:active { transform: scale(0.95); }
+
+        /* 🚨 生命直达线 (悬浮SOS) */
+        .emergency-fab {
+            position: fixed; top: 20px; right: 20px; z-index: 10000;
+            background: var(--soft-red); color: white; padding: 10px 16px;
+            border-radius: 30px; font-weight: 900; text-decoration: none; font-size: 14px;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4); border: 2px solid #fff;
+            display: flex; align-items: center; gap: 6px; animation: pulse-red 2s infinite;
+        }
+
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes float-icon { 0%, 100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-10px,0); } }
+
+        /* ================= 主界面 UI ================= */
+        .container { max-width: 480px; margin: 0 auto; padding: 20px; position: relative; z-index: 10; }
+        
+        .profile-card {
+            background: var(--card-glass);
+            backdrop-filter: blur(25px); 
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.9);
+            border-radius: 30px;
+            padding: 30px 25px;
+            box-shadow: 0 20px 50px rgba(120, 53, 15, 0.06), inset 0 0 15px rgba(255, 255, 255, 0.5); 
+            position: relative; z-index: 10; 
+        }
+        
+        .hero-section { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 25px; position: relative; }
+        .avatar-halo { position: absolute; top: -10px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(249, 115, 22, 0.2) 0%, transparent 70%); animation: breathe 3s infinite alternate; z-index: -1; }
+        @keyframes breathe { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(1.3); opacity: 1; } }
+        
+        .pet-avatar { width: 120px; height: 120px; border-radius: 50%; background: #fff; box-shadow: 0 10px 25px rgba(249, 115, 22, 0.2); display: flex; justify-content: center; align-items: center; font-size: 65px; margin-bottom: 15px; border: 5px solid #fff; z-index: 2; position: relative; overflow: hidden; }
+        .pet-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .pet-avatar-fallback { font-size: 65px; }
+        
+        .name-block h1 { font-size: 30px; font-weight: 800; color: var(--text-main); margin-bottom: 6px; }
+        .id-badge { background: rgba(249, 115, 22, 0.1); color: var(--warm-orange); padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+
+        .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 25px; }
+        .data-item { background: rgba(255,255,255,0.7); padding: 14px; border-radius: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.5); }
+        .data-item .label { font-size: 12px; color: var(--text-sub); margin-bottom: 4px; font-weight: bold; }
+        .data-item .value { font-size: 15px; font-weight: 900; color: var(--text-main); }
+
+        /* 瞬间显现的留言区 */
+        .warm-quote-box {
+            font-size: 15px; color: #4338ca; line-height: 1.8;
+            background: linear-gradient(135deg, #e0e7ff 0%, #fff 100%);
+            padding: 22px; border-radius: 22px; 
+            border-left: 4px solid #6366f1;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.08);
+            position: relative; text-align: left; font-weight: 500;
+            opacity: 0; transform: translateY(15px); transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .warm-quote-box.visible { opacity: 1; transform: translateY(0); }
+        .quote-mark { position: absolute; top: 10px; left: 12px; font-size: 35px; color: rgba(99, 102, 241, 0.15); font-family: serif; }
+
+        /* ================= 战术指南 ================= */
+        .section-title { font-size: 16px; font-weight: 800; color: var(--text-main); margin: 35px 0 15px 5px; }
+        
+        .tactics-scroll { display: flex; overflow-x: auto; gap: 15px; padding-bottom: 20px; scroll-snap-type: x mandatory; margin: 0 5px; }
+        .tactics-scroll::-webkit-scrollbar { display: none; }
+        .tactic-card { flex: 0 0 160px; background: rgba(255, 255, 255, 0.85); border-radius: 24px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; padding: 20px 15px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04); border: 1px solid rgba(255,255,255,0.7); text-align: center; }
+        .tactic-icon { font-size: 38px; margin-bottom: 12px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1)); }
+        .tactic-title { font-size: 15px; font-weight: 900; color: var(--text-main); margin-bottom: 8px; }
+        .tactic-desc { font-size: 13px; color: var(--text-sub); line-height: 1.5; font-weight: 500; }
+
+        /* ================= 音频互动 ================= */
+        .audio-player { background: #fff; border-radius: 26px; padding: 16px 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 10px 25px rgba(14, 165, 233, 0.1); border: 1px solid rgba(14, 165, 233, 0.15); cursor: pointer; }
+        .play-btn { width: 48px; height: 48px; background: linear-gradient(135deg, var(--blue-accent), #38bdf8); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #fff; font-size: 20px; padding-left: 4px; box-shadow: 0 6px 15px rgba(14, 165, 233, 0.3); transition: transform 0.2s; }
+        .play-btn:active { transform: scale(0.9); }
+        .wave-container { flex: 1; height: 30px; background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><path d="M0,10 Q5,0 10,10 T20,10 T30,10 T40,10 T50,10 T60,10 T70,10 T80,10 T90,10 T100,10" fill="none" stroke="%230ea5e9" stroke-width="2" stroke-linecap="round"/></svg>') repeat-x center; opacity: 0.4; transition: opacity 0.3s; }
+        .audio-player.playing .wave-container { opacity: 1; animation: sweep 1s linear infinite; }
+        @keyframes sweep { 0% { background-position: 0 0; } 100% { background-position: 100px 0; } }
+
+        /* ================= 底部救援矩阵 ================= */
+        .rescue-dock { 
+            position: fixed; bottom: 0; left: 0; width: 100vw; 
+            padding: 15px 20px 25px; background: rgba(255, 255, 255, 0.92); 
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(0,0,0,0.04); 
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; z-index: 100; 
+            box-shadow: 0 -15px 40px rgba(0,0,0,0.06); 
+        }
+        
+        .btn-action { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 18px 0; border-radius: 20px; font-weight: 900; text-decoration: none; transition: transform 0.2s; border: none; cursor: pointer; font-size: 16px; }
+        .btn-action:active { transform: scale(0.95); }
+        
+        .btn-call { grid-column: span 1; background: linear-gradient(135deg, #ff6b6b, var(--soft-red)); color: white; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3); animation: pulse-red 2s infinite; }
+        .btn-nav { grid-column: span 1; background: linear-gradient(135deg, #34d399, var(--safe-green)); color: white; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); animation: pulse-green 2s infinite 1s; }
+        
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+        @keyframes pulse-green { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); } 70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+
+        .sub-btn { grid-column: span 1; padding: 14px 0; border-radius: 16px; font-weight: bold; font-size: 14px; text-align: center; border: none; }
+        .btn-wechat { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .btn-sms { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-light light-1"></div>
+    <div class="ambient-light light-2"></div>
+
+    <div class="firefly f1"></div>
+    <div class="firefly f2"></div>
+    <div class="firefly f3"></div>
+    <div class="firefly f4"></div>
+    <div class="firefly f5"></div>
+    <div class="firefly f6"></div>
+    <div class="firefly f7"></div>
+    <div class="firefly f8"></div>
+    <div class="firefly f9"></div>
+
+    <a id="emergency-call" href="#" class="emergency-fab" aria-label="紧急拨打主人电话">🆘 紧急呼叫</a>
+
+    <div id="boot-screen">
+        <div class="heart-loader">🤍</div>
+    </div>
+
+    <div id="medical-alert" role="alert">
+        <div class="alert-box">
+            <div class="alert-icon">🥺</div>
+            <h2 style="color: var(--text-main); margin-bottom: 12px; font-size: 24px; font-weight: 900;">请帮帮我...</h2>
+            <p id="alert-msg-display" style="font-size: 16px; color: var(--text-sub); line-height: 1.7; text-align: left; font-weight: bold;"></p>
+            <button class="alert-btn" onclick="dismissAlert()" aria-label="关闭警告并查看档案">我知道了，马上联系</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="profile-card">
+            <div class="hero-section">
+                <div class="avatar-halo"></div>
+                <div class="pet-avatar" id="pet-icon-container">
+                    <img id="pet-real-avatar" src="" alt="宠物头像" style="display: none;" onerror="this.style.display='none'; document.getElementById('pet-fallback-avatar').style.display='block';">
+                    <span id="pet-fallback-avatar" class="pet-avatar-fallback">🐶</span>
+                </div>
+                <div class="name-block">
+                    <h1 id="pet-name">宠物名字</h1>
+                    <div class="id-badge">🌟 唯一认证数字生命档案</div>
+                </div>
+            </div>
+
+            <div class="data-grid">
+                <div class="data-item"><div class="label">品种性别</div><div class="value" id="pet-breed">未知</div></div>
+                <div class="data-item"><div class="label">健康状态</div><div class="value" id="pet-health" style="color: var(--soft-red);">需用药</div></div>
+                <div class="data-item"><div class="label">性格特征</div><div class="value" id="pet-char">温顺</div></div>
+                <div class="data-item"><div class="label">寻回酬金</div><div class="value" id="pet-reward" style="color: var(--warm-orange); font-size: 16px;">面议</div></div>
+            </div>
+            
+            <div class="warm-quote-box" id="quote-box">
+                <span class="quote-mark">“</span>
+                <span id="static-message"></span>
+            </div>
+        </div>
+
+        <div class="section-title">🌿 如何快速和我交朋友</div>
+        <div class="tactics-scroll" id="tactics-gallery">
+            </div>
+
+        <div class="section-title">🎵 听听主人的呼唤</div>
+        <audio id="real-audio-player" src="" preload="auto"></audio>
+        
+        <div class="audio-player" id="audio-ui" aria-label="播放留言">
+            <div class="play-btn" id="play-icon">▶</div>
+            <div class="wave-container" id="wave"></div>
+            <div id="audio-duration" style="font-size: 14px; font-weight: 900; color: var(--blue-accent);">点击播放</div>
+        </div>
+    </div>
+
+    <div class="rescue-dock">
+        <a id="call-link" href="#" class="btn-action btn-call" aria-label="拨打主人电话">📞 拨打电话</a>
+        <button onclick="startNavigation()" class="btn-action btn-nav" aria-label="导航至安全交接点">🧭 导航交接</button>
+        <button onclick="copyWeChat()" class="btn-action sub-btn btn-wechat" aria-label="复制微信号">💬 加微信</button>
+        <button onclick="sendLocationSMS()" class="btn-action sub-btn btn-sms" aria-label="发送位置短信">✉️ 发送定位</button>
+        
+        <p style="grid-column: span 2; font-size: 11px; color: var(--text-sub); text-align: center; margin-top: 5px; opacity: 0.8;">
+            ✨ 点击发送定位，让主人更快找到 <span id="micro-pet-name">TA</span> 的回家路
+        </p>
+    </div>
+
+    <script>
+        /**************************************************************
+         * 🔴 数据配置区 (这里是你接单后，唯一需要修改的地方)
+         **************************************************************/
+        const CUSTOMER = {
+            name: "填名字，比如：旺财",              
+            icon: "🐶",                
+            avatarUrl: "", // 📸 填照片链接，没有就不填保持原样        
+            breed: "填品种性别，比如：柯基 / 妹妹",      
+            health: "填健康状况，比如：患有严重肠胃炎，忌口",        
+            character: "填性格，比如：胆小怕生，会咬人",  
+            reward: "填金额，比如：¥ 10,000",        
+            
+            phone: "填手机号，比如：13800000000",    
+            wechat: "填微信号，比如：wxid_666888",   
+            
+            audioUrl: "", // 🎵 有录音链接就填，没有就空着           
+            
+            alertMsg: "填弹窗求救信，比如：您好！狗狗有急性肠胃炎，不能乱吃东西，否则有生命危险。请立刻打电话给我，必有重金酬谢！",
+            message: "填主页留言，比如：这是从小陪我长大的家人，如果您捡到了，求求您千万不要伤害它，带它回家，我什么条件都答应您！",
+            
+            lng: 116.397428,  // 填经度数字，注意！这里没引号！
+            lat: 39.90923,    // 填纬度数字，注意！这里没引号！
+            addressName: "填导航终点，比如：阳光小区南门保安室",
+
+            tactics: [
+                { icon: "🥩", title: "填妙招1标题，比如：火腿肠妥协者", desc: "填妙招1内容，比如：买根香肠我就会跟着您走。" },
+                { icon: "🤝", title: "填妙招2标题，比如：请侧身蹲下", desc: "填妙招2内容，比如：我胆子小，请不要直视我，伸手背给我闻。" },
+                { icon: "🚫", title: "填妙招3标题，比如：别碰我尾巴", desc: "填妙招3内容，比如：我后背敏感，请直接抓紧我的项圈。" }
+            ]
+        };
+
+        /**************************************************************
+         * 前端渲染逻辑与交互特效 (下面这些你都不用管了，它会自动跑)
+         **************************************************************/
+        
+        // 1. 基础文字数据绑定
+        document.getElementById('pet-name').innerText = CUSTOMER.name;
+        document.getElementById('pet-breed').innerText = CUSTOMER.breed;
+        document.getElementById('pet-health').innerText = CUSTOMER.health;
+        document.getElementById('pet-char').innerText = CUSTOMER.character;
+        document.getElementById('pet-reward').innerText = CUSTOMER.reward;
+        document.getElementById('alert-msg-display').innerText = CUSTOMER.alertMsg;
+        document.getElementById('static-message').innerText = CUSTOMER.message;
+        document.getElementById('micro-pet-name').innerText = CUSTOMER.name;
+        
+        const telLink = "tel:" + CUSTOMER.phone;
+        document.getElementById('call-link').href = telLink;
+        document.getElementById('emergency-call').href = telLink; 
+
+        // 2. 真实头像或Emoji兜底
+        if(CUSTOMER.avatarUrl) {
+            const realImg = document.getElementById('pet-real-avatar');
+            realImg.src = CUSTOMER.avatarUrl;
+            realImg.style.display = 'block';
+            document.getElementById('pet-fallback-avatar').style.display = 'none';
+        } else {
+            document.getElementById('pet-fallback-avatar').innerText = CUSTOMER.icon;
+        }
+
+        // 3. 动态渲染战术卡片
+        const tacticsContainer = document.getElementById('tactics-gallery');
+        CUSTOMER.tactics.forEach(tactic => {
+            const card = document.createElement('div');
+            card.className = 'tactic-card';
+            card.innerHTML = `<div class="tactic-icon">${tactic.icon}</div>
+                              <div class="tactic-title">${tactic.title}</div>
+                              <div class="tactic-desc">${tactic.desc}</div>`;
+            tacticsContainer.appendChild(card);
+        });
+
+        // 4. 音频系统智能绑定
+        const audioEl = document.getElementById('real-audio-player');
+        const audioUI = document.getElementById('audio-ui');
+        const playIcon = document.getElementById('play-icon');
+        const durationText = document.getElementById('audio-duration');
+        let isFakePlaying = false;
+        
+        if(CUSTOMER.audioUrl) {
+            audioEl.src = CUSTOMER.audioUrl;
+            audioEl.onloadedmetadata = () => { durationText.innerText = Math.round(audioEl.duration) + '秒'; };
+            audioUI.onclick = toggleRealAudio;
+        } else {
+            durationText.innerText = "0:08\"";
+            audioUI.onclick = toggleFakePlay;
+        }
+
+        function toggleRealAudio() {
+            if(audioEl.paused) {
+                audioEl.play();
+                audioUI.classList.add('playing');
+                playIcon.innerHTML = '⏸';
+                playIcon.style.paddingLeft = '0';
+            } else {
+                audioEl.pause();
+                audioUI.classList.remove('playing');
+                playIcon.innerHTML = '▶';
+                playIcon.style.paddingLeft = '4px';
+            }
+        }
+
+        audioEl.onended = () => {
+            audioUI.classList.remove('playing');
+            playIcon.innerHTML = '▶';
+            playIcon.style.paddingLeft = '4px';
+        };
+
+        function toggleFakePlay() {
+            const wave = document.getElementById('wave');
+            if(!isFakePlaying) {
+                wave.style.animation = 'sweep 1s linear infinite';
+                wave.style.opacity = '1';
+                playIcon.innerHTML = '⏸';
+                playIcon.style.paddingLeft = '0';
+                isFakePlaying = true;
+                setTimeout(() => { 
+                    if(isFakePlaying) toggleFakePlay(); 
+                }, 8000); 
+            } else {
+                wave.style.animation = 'none';
+                wave.style.opacity = '0.4';
+                playIcon.innerHTML = '▶';
+                playIcon.style.paddingLeft = '4px';
+                isFakePlaying = false;
+            }
+        }
+
+        // 5. 极速开机动画 (压缩至 0.6秒)
+        window.onload = function() {
+            setTimeout(() => {
+                const boot = document.getElementById('boot-screen');
+                boot.style.opacity = '0';
+                setTimeout(() => {
+                    boot.style.display = 'none';
+                    document.getElementById('medical-alert').style.display = 'flex';
+                }, 400); 
+            }, 600); 
+        };
+
+        // 6. 瞬间显现留言区
+        function dismissAlert() {
+            const alertBox = document.getElementById('medical-alert');
+            alertBox.style.transition = "opacity 0.3s";
+            alertBox.style.opacity = '0';
+            setTimeout(() => { 
+                alertBox.style.display = 'none'; 
+                document.getElementById('quote-box').classList.add('visible'); 
+            }, 300);
+        }
+
+        // 7. 救援辅助功能
+        function startNavigation() {
+            const amapUrl = `https://uri.amap.com/navigation?to=${CUSTOMER.lng},${CUSTOMER.lat},${encodeURIComponent(CUSTOMER.addressName)}&mode=car&policy=1&callnative=1`;
+            alert(`为保护双方安全，已为您规划至【安全交接点：${CUSTOMER.addressName}】。替${CUSTOMER.name}全家人深深感谢您！`);
+            window.location.href = amapUrl;
+        }
+
+        function sendLocationSMS() {
+            const sendBtn = document.querySelector('.btn-sms');
+            sendBtn.innerHTML = "⏳ 正在连接希望...";
+            
+            const emotionalNote = `。狗狗看起来很害怕，TA一直在望着路口等您，请一定要快点来。`;
+            const gratitudeNote = `谢谢好心人的救命之恩！`;
+
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude.toFixed(6);
+                        const lng = position.coords.longitude.toFixed(6);
+                        const mapLink = `https://uri.amap.com/marker?position=${lng},${lat}&name=好心人当前位置`;
+                        
+                        const message = `你好，我扫了${CUSTOMER.name}的挂件，TA现在和我在一起。我的精确位置是：${mapLink}${emotionalNote}${gratitudeNote}`;
+                        
+                        window.location.href = `sms:${CUSTOMER.phone}?body=${encodeURIComponent(message)}`;
+                        sendBtn.innerHTML = "✉️ 发送定位";
+                    },
+                    function(error) {
+                        const fallbackMsg = `你好，我捡到了${CUSTOMER.name}。由于信号原因我无法发送定位，但狗狗很想家，请您立刻打电话给我，我们在原地等您！`;
+                        window.location.href = `sms:${CUSTOMER.phone}?body=${encodeURIComponent(fallbackMsg)}`;
+                        sendBtn.innerHTML = "✉️ 发送定位";
+                    },
+                    { timeout: 8000, enableHighAccuracy: true }
+                );
+            } else {
+                window.location.href = `sms:${CUSTOMER.phone}?body=你好，我捡到了你的狗狗，TA很想家，请立刻回复。`;
+                sendBtn.innerHTML = "✉️ 发送定位";
+            }
+        }
+
+        function copyWeChat() {
+            const input = document.createElement('input');
+            input.value = CUSTOMER.wechat;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            alert("✅ 已成功复制主人微信： " + CUSTOMER.wechat + "\n请打开微信添加好友！");
+        }
+    </script>
+</body>
+</html>
